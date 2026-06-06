@@ -120,7 +120,14 @@ function M.cmd(workspace_dir, subcommand, ...)
             return cmd
         end
     end
-    return utils.flatten(config.devcontainers_cli_cmd, subcommand, '--workspace-folder', workspace_dir, ...)
+
+    return utils.flatten({
+      config.devcontainers_cli_cmd,
+      subcommand,
+      '--docker-path', config.docker_cmd,
+      '--workspace-folder', workspace_dir,
+      ...
+    })
 end
 
 ---@param out vim.SystemCompleted
@@ -201,7 +208,10 @@ end
 ---@param opts? vim.SystemOpts
 ---@return { stdout: string, stderr: string }
 function M.exec(workspace_dir, cmd, opts)
-    local result = utils.system(M.cmd(workspace_dir, 'exec', unpack(cmd)), opts)
+    local result = utils.system(
+        M.cmd(workspace_dir, 'exec', unpack(cmd)),
+        opts
+    )
     if result.code ~= 0 then
         log.exception('exec failed for %s: stderr="%s" stdout="%s" signal=%s', workspace_dir, result.stderr, result.stdout, result.signal)
     end

@@ -93,6 +93,16 @@ local function make_lsp_cmd(get_cmd, opts)
     ---@param config vim.lsp.ClientConfig
     ---@return vim.lsp.rpc.PublicClient
     return function(dispatchers, config)
+        -- Neovim <0.12 doesn't pass config as the second argument to cmd;
+        -- fall back to finding the workspace root from cwd.
+        if not config then
+            local workspace_dir = require('devcontainers.manager').find_workspace_dir()
+            config = {
+                root_dir = workspace_dir or vim.fn.getcwd(),
+                name = tostring(get_cmd({})[1] or 'lsp'),
+                cmd_env = {},
+            }
+        end
         vim.validate('config.root_dir', config.root_dir, 'string', 'At this point config.root_dir should have already been resolved')
 
         local cmd = get_cmd(config)
