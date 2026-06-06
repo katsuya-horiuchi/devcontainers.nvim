@@ -209,7 +209,7 @@ end
 ---@return { stdout: string, stderr: string }
 function M.exec(workspace_dir, cmd, opts)
     local result = utils.system(
-        M.cmd(workspace_dir, 'exec', unpack(cmd)),
+        M.cmd(workspace_dir, 'exec', '--docker-path', config.docker_cmd, unpack(cmd)),
         opts
     )
     if result.code ~= 0 then
